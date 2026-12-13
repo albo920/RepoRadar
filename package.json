@@ -1,0 +1,17 @@
+{
+  "name": "reporadar",
+  "version": "0.1.0",
+  "description": "A fast, dependency-free CLI that checks repository health and surfaces actionable maintenance issues.",
+  "type": "module",
+  "engines": { "node": ">=20.0.0" },
+  "bin": { "reporadar": "./bin/reporadar.js" },
+  "scripts": {
+    "test": "node --test",
+    "scan": "node ./bin/reporadar.js scan ."
+  },
+  "keywords": ["developer-tools", "cli", "repository-health", "maintenance", "code-quality"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/albo920/RepoRadar.git" },
+  "bugs": { "url": "https://github.com/albo920/RepoRadar/issues" },
+  "homepage": "https://github.com/albo920/RepoRadar#readme"
+}
