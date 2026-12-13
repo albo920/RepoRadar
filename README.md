@@ -1,86 +1,167 @@
 # RepoRadar
 
-**A fast, dependency-free CLI for spotting repository maintenance issues before they become problems.**
+<p align="center">
+  <strong>Know the health of your repository before it becomes a problem.</strong>
+  <br />
+  A lightweight, local-first repository health scanner for developers and maintainers.
+</p>
 
-RepoRadar scans a project locally and reports actionable findings for missing project essentials, risky environment files, possible hard-coded credentials, leftover debug logs, and unresolved TODO/FIXME markers.
+<p align="center">
+  <a href="https://github.com/albo920/RepoRadar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/albo920/RepoRadar/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/albo920/RepoRadar/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white">
+  <img alt="Dependencies: none" src="https://img.shields.io/badge/runtime%20dependencies-none-brightgreen">
+</p>
 
-> Early release: RepoRadar is intentionally conservative and its heuristic checks can produce false positives. It is not a substitute for a dedicated secret scanner, dependency vulnerability scanner, or code review.
+RepoRadar checks the maintenance basics that are easy to overlook: project documentation, licensing, CI configuration, package metadata, suspicious environment files, common credential patterns, debug logging, and TODO/FIXME markers.
 
-## Quick start
+It runs **locally**. Your source files are not uploaded to a RepoRadar service.
 
-Requires Node.js 20 or newer. No runtime dependencies.
+> **Project status: early development (0.1.0).** Checks are heuristic and may produce false positives or miss issues. RepoRadar is not a replacement for dedicated secret detection, dependency auditing, SAST, or human review.
+
+## Why RepoRadar?
+
+- **Fast setup:** no runtime dependencies; uses Node.js built-ins.
+- **Local-first:** scans a directory on your machine.
+- **Actionable output:** every finding has a stable rule ID and a suggested next step.
+- **Automation-ready:** JSON output and meaningful exit codes.
+- **Bounded scanning:** skips common generated directories and limits file size and scan count.
+
+## Requirements
+
+- Node.js 20 or newer
+- macOS, Linux, or Windows
+
+## Get started
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/albo920/RepoRadar.git
 cd RepoRadar
 npm test
-node ./bin/reporadar.js scan /path/to/your/project
+node ./bin/reporadar.js scan .
 ```
 
-Or install globally once published to npm:
-
-```bash
-npm install --global reporadar
-reporadar scan .
-```
-
-## What it checks
-
-| Rule | Severity | What it looks for |
-| --- | --- | --- |
-| `docs.readme-missing` | Warning | Missing README |
-| `legal.license-missing` | Info | Missing license file |
-| `ci.workflow-missing` | Info | Missing GitHub Actions workflow |
-| `npm.package-json-invalid` | Error | Invalid package.json |
-| `npm.name-missing` | Warning | Missing package name |
-| `npm.test-script-missing` | Warning | Missing test script |
-| `npm.license-missing` | Info | Missing package license metadata |
-| `security.env-file` | Warning | Committed-looking .env files |
-| `secret.*` | Error | A small set of common credential patterns |
-| `quality.console-log` | Info | Potential leftover console.log calls |
-| `maintenance.todo` | Info | TODO/FIXME markers |
-
-RepoRadar skips common generated/dependency directories (including `node_modules`, `.git`, `dist`, and `build`) and ignores files larger than 1 MiB. It scans at most 5,000 files per run.
+RepoRadar is currently being developed from source and **is not yet published to npm**. Do not use `npm install -g reporadar` until an official package release is announced.
 
 ## Usage
 
 ```bash
-reporadar scan [directory]
-reporadar scan . --json
-reporadar scan . --json report.json
-reporadar scan . --no-color
-reporadar --help
+# Scan the current directory
+node ./bin/reporadar.js scan .
+
+# Scan another project
+node ./bin/reporadar.js scan ../my-project
+
+# Print machine-readable JSON to stdout
+node ./bin/reporadar.js scan . --json
+
+# Save a JSON report
+node ./bin/reporadar.js scan . --json report.json
+
+# Disable terminal colors
+node ./bin/reporadar.js scan . --no-color
+
+# Show help and version
+node ./bin/reporadar.js --help
+node ./bin/reporadar.js --version
 ```
 
-- `--json` prints a machine-readable report to stdout.
-- `--json report.json` writes the report to a file.
-- `--no-color` disables terminal colors.
-- The process exits with code `1` when error-severity findings exist, `2` for usage or runtime errors, and `0` otherwise.
+### Exit codes
 
-## JSON output
+| Code | Meaning |
+| ---: | --- |
+| `0` | Scan completed without error-severity findings |
+| `1` | Scan completed and found one or more error-severity findings |
+| `2` | Invalid usage or a runtime error |
 
-The report includes the project name, absolute scan root, number of scanned files, total discovered files, truncation status, severity counts, and an array of findings. Each finding includes a stable rule ID, severity, title, message, affected file (when applicable), and suggested next step.
+## Checks included
 
-## Design principles
+| Rule ID | Severity | What it checks |
+| --- | --- | --- |
+| `docs.readme-missing` | Warning | A root README is present |
+| `legal.license-missing` | Info | A root license file is present |
+| `ci.workflow-missing` | Info | A GitHub Actions workflow exists |
+| `npm.package-json-invalid` | Error | `package.json` contains valid JSON |
+| `npm.name-missing` | Warning | npm package metadata has a name |
+| `npm.test-script-missing` | Warning | npm package defines a test script |
+| `npm.license-missing` | Info | npm package declares its license |
+| `security.env-file` | Warning | A likely real `.env` file is present |
+| `secret.*` | Error | A small set of common credential patterns |
+| `quality.console-log` | Info | Potential leftover JavaScript debug logging |
+| `maintenance.todo` | Info | TODO/FIXME markers that may need tracking |
 
-- **Local-first:** scans run on your machine; project contents are not uploaded.
-- **No runtime dependencies:** built on Node.js standard libraries.
-- **Actionable:** findings include a rule ID and suggested next step.
-- **Automation-friendly:** stable JSON output and meaningful exit codes.
-- **Conservative:** heuristic checks are intentionally small and documented.
+See [the rule reference](docs/RULES.md) for scope and limitations.
+
+## JSON reports
+
+The JSON report includes:
+
+- Project name and absolute scan root
+- Number of scanned files and discovered files
+- Whether the file-count limit was reached
+- Counts grouped by severity
+- Findings with rule ID, severity, title, message, affected file, and suggested next step
+
+Example shape:
+
+```json
+{
+  "project": "example",
+  "scannedFiles": 12,
+  "totalFiles": 15,
+  "truncated": false,
+  "counts": { "error": 0, "warning": 1, "info": 2 },
+  "issues": [
+    {
+      "rule": "docs.readme-missing",
+      "severity": "warning",
+      "title": "README is missing",
+      "message": "This repository has no README file.",
+      "file": null,
+      "suggestion": "Add a README explaining what the project does and how to use it."
+    }
+  ]
+}
+```
+
+The absolute `root` field is included in actual output and is omitted above for readability.
+
+## Safety and privacy
+
+- Scanning is performed on your machine.
+- RepoRadar does not intentionally transmit scanned file contents.
+- Files larger than 1 MiB are skipped.
+- Common generated and dependency directories are skipped.
+- The scanner has a 5,000-file traversal limit.
+- Secret checks are pattern-based and can produce false positives and false negatives.
+
+If you suspect a credential was committed, treat it as exposed: revoke or rotate it. Removing it from the latest commit alone may not remove it from Git history.
+
+## Development
+
+```bash
+npm test
+node ./bin/reporadar.js scan .
+```
+
+Pull requests are checked by GitHub Actions on Node.js 20, 22, and 24. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Roadmap
 
-- [x] Initial local scanner and JSON output
-- [x] Test suite and GitHub Actions CI\n- [x] Scheduled CodeQL analysis and Dependabot updates\n- [x] Structured issue templates for bug reports and feature requests
-- [ ] Dependency freshness and vulnerability checks (opt-in network mode)
+- [x] Initial local scanner and terminal output
+- [x] JSON reports and exit codes
+- [x] Node.js test suite and CI workflow
+- [x] CodeQL workflow and Dependabot configuration
 - [ ] Config file and ignore rules
 - [ ] SARIF output for GitHub Code Scanning
+- [ ] Baseline mode for tracking newly introduced findings
+- [ ] Optional dependency freshness checks
 - [ ] Pluggable rule API
-- [ ] Baseline mode to track newly introduced findings
-- [ ] More language-aware rules
+- [ ] Broader language-aware checks
 
-## Repository maintenance\n\nPull requests run the Node.js test matrix. CodeQL performs scheduled JavaScript security analysis, and Dependabot checks GitHub Actions dependencies weekly. Bug reports and feature requests use structured issue forms. Security concerns should be reported privately using the process in [SECURITY.md](SECURITY.md).\n\nSee [CONTRIBUTING.md](CONTRIBUTING.md) for development setup.
+Roadmap items are plans, not promises or completed features. Suggestions and focused contributions are welcome.
 
 ## License
 
