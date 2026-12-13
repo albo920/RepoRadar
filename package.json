@@ -5,13 +5,16 @@
   "type": "module",
   "engines": { "node": ">=20.0.0" },
   "bin": { "reporadar": "./bin/reporadar.js" },
+  "files": ["bin/", "src/", "README.md", "LICENSE"],
   "scripts": {
     "test": "node --test",
-    "scan": "node ./bin/reporadar.js scan ."
+    "scan": "node ./bin/reporadar.js scan .",
+    "prepublishOnly": "npm test"
   },
-  "keywords": ["developer-tools", "cli", "repository-health", "maintenance", "code-quality"],
+  "keywords": ["developer-tools", "cli", "repository-health", "maintenance", "code-quality", "static-analysis"],
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/albo920/RepoRadar.git" },
   "bugs": { "url": "https://github.com/albo920/RepoRadar/issues" },
-  "homepage": "https://github.com/albo920/RepoRadar#readme"
+  "homepage": "https://github.com/albo920/RepoRadar#readme",
+  "publishConfig": { "access": "public" }
 }
