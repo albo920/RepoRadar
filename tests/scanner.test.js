@@ -26,6 +26,20 @@ test("reports missing project essentials", async () => {
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test("recognizes README variants, root license and GitHub Actions workflows", async () => {
+  const root = await fixture({
+    "README.rst": "Project docs",
+    "LICENSE": "MIT",
+    ".github/workflows/test.yml": "name: test"
+  });
+  try {
+    const report = await scanProject(root);
+    assert.equal(report.issues.some(item => item.rule === "docs.readme-missing"), false);
+    assert.equal(report.issues.some(item => item.rule === "legal.license-missing"), false);
+    assert.equal(report.issues.some(item => item.rule === "ci.workflow-missing"), false);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test("detects invalid package metadata and missing test script", async () => {
   const root = await fixture({ "package.json": '{"name":"demo"}' });
   try {
@@ -35,7 +49,7 @@ test("detects invalid package metadata and missing test script", async () => {
 });
 
 test("detects likely secrets and debug logging", async () => {
-  const root = await fixture({ "src/app.js": 'console.log("debug");\nconst key = "api_key = \'abcdefghijklmnopqrstuvwxyz123456\'";' });
+  const root = await fixture({ "src/app.js": "console.log('debug');\nconst key = \"api_key = 'abcdefghijklmnopqrstuvwxyz123456'\";" });
   try {
     const report = await scanProject(root);
     assert.ok(report.issues.some(item => item.rule === "quality.console-log"));
