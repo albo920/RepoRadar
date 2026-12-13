@@ -72,7 +72,7 @@ The report includes the project name, absolute scan root, number of scanned file
 ## Roadmap
 
 - [x] Initial local scanner and JSON output
-- [x] Test suite and GitHub Actions CI
+- [x] Test suite and GitHub Actions CI\n- [x] Scheduled CodeQL analysis and Dependabot updates\n- [x] Structured issue templates for bug reports and feature requests
 - [ ] Dependency freshness and vulnerability checks (opt-in network mode)
 - [ ] Config file and ignore rules
 - [ ] SARIF output for GitHub Code Scanning
@@ -80,7 +80,7 @@ The report includes the project name, absolute scan root, number of scanned file
 - [ ] Baseline mode to track newly introduced findings
 - [ ] More language-aware rules
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and [SECURITY.md](SECURITY.md) for vulnerability reporting.
+## Repository maintenance\n\nPull requests run the Node.js test matrix. CodeQL performs scheduled JavaScript security analysis, and Dependabot checks GitHub Actions dependencies weekly. Bug reports and feature requests use structured issue forms. Security concerns should be reported privately using the process in [SECURITY.md](SECURITY.md).\n\nSee [CONTRIBUTING.md](CONTRIBUTING.md) for development setup.
 
 ## License
 
