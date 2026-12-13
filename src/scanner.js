@@ -76,7 +76,7 @@ export async function scanProject(target = process.cwd()) {
     const fileStat = await stat(file).catch(() => null);
     if (!fileStat || fileStat.size > MAX_FILE_BYTES) continue;
     const content = await readFile(file, "utf8").catch(() => "");
-    if (content.includes("\\u0000")) continue;
+    if (content.includes("\u0000")) continue;
     scanned++;
     const lines = content.split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
